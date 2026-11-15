@@ -1,9 +1,11 @@
 package valkyrie.Backend.Service;
 
+import org.hibernate.grammars.hql.HqlParser;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import valkyrie.Backend.Connectors.ModeloConnector;
 import valkyrie.Backend.Enum.BucketType;
+import valkyrie.Backend.Enum.ClassificacaoModelo;
 import valkyrie.Backend.Exceptions.ArquivoInvalidoException;
 import valkyrie.Backend.Models.Entities.ResultadoCrime;
 import valkyrie.Backend.Models.ModeloResponse;
@@ -12,8 +14,8 @@ import valkyrie.Backend.Repository.ResultadoCrimeRepository;
 import java.awt.*;
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.*;
 import java.util.List;
-import java.util.OptionalDouble;
 
 @Service
 public class FileService {
@@ -33,26 +35,40 @@ public class FileService {
         this.imageService = imageService;
     }
 
-    private ResultadoCrime inserir(
-            ModeloResponse resultado) {
+    private ResultadoCrime inserir(ModeloResponse resultado) {
         ResultadoCrime crime = new ResultadoCrime();
 
-        var isCrime = resultado.getPredictions().stream()
-                .anyMatch(prediction -> prediction.getConfidence() >= 0.70
-                        && java.util.Set.of(
-                                "burglary",
-                                "fighting",
-                                "robbery").contains(
-                                        prediction.getClasse().toLowerCase(
-                                                java.util.Locale.ROOT)));
+        Set<String> classesCrime = Set.of(
+                "burglary",
+                "fighting",
+                "robbery"
+        );
 
-        OptionalDouble optAccuracy = resultado.getPredictions().stream().mapToDouble(value -> value.getConfidence())
-                .average();
+        var predictionsCrime = resultado.getPredictions().stream()
+                .filter(prediction ->
+                        classesCrime.contains(
+                                prediction.getClasse().toLowerCase(Locale.ROOT)
+                        )
+                )
+                .mapToDouble(ModeloResponse.Prediction::getConfidence)
+                .toArray();
 
-        Double accuracy = 0.0;
+        double maiorConfianca = Arrays.stream(predictionsCrime)
+                .max()
+                .orElse(0.0);
 
-        if (optAccuracy.isPresent())
-            accuracy = optAccuracy.getAsDouble() * 100;
+        long framesSuspeitos = Arrays.stream(predictionsCrime)
+                .filter(confidence -> confidence >= ClassificacaoModelo.BAIXA_EVIDENCIA.getMin())
+                .count();
+
+        double percentualSuspeito = predictionsCrime.length > 0
+                ? (double) framesSuspeitos / predictionsCrime.length
+                : 0.0;
+
+        boolean isCrime = maiorConfianca >= 0.80
+                || (maiorConfianca >=  ClassificacaoModelo.BAIXA_EVIDENCIA.getMax() && percentualSuspeito >= ClassificacaoModelo.BAIXA_EVIDENCIA.getMin());
+
+        double accuracy = maiorConfianca * 100;
 
         crime.setResultado(isCrime);
         crime.setAccuracy(accuracy);
@@ -81,7 +97,7 @@ public class FileService {
         nomeArquivoClient = trataImagemVideo(contentType, imagem);
 
         if (nomeArquivoClient.equalsIgnoreCase(""))
-            throw new Exception("Erro ao subir arquivo S3");
+            throw new Exception("Erro ao subir arquivo S3 ou tratar imagem");
 
         ModeloResponse isCrime = modeloConnector.ChamaModelo(nomeArquivoClient);
 
