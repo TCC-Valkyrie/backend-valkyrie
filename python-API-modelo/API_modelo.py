@@ -11,9 +11,12 @@ import os
 
 import zipfile
 import glob
+from dotenv import load_dotenv
 
-BUCKET_MODEL_NAME = "bkt-valkyrie-modelos-455549248520"
-BUCKET_CLIENT_NAME = "bkt-valkyrie-client-455549248520"
+load_dotenv()
+
+BUCKET_MODEL_NAME =  os.getenv("AWS_BUCKET_MODELO")
+BUCKET_CLIENT_NAME = os.getenv("AWS_S3_BUCKET_CLIENT")
 MODEL_KEY = "best.pt"
 LOCAL_MODEL_PATH = Path("/tmp/best.pt")
 CONF_THRESHOLD = 0.25

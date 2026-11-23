@@ -8,11 +8,13 @@
     aws_region: "{{ AWS_DEFAULT_REGION | default('us-east-1') }}"
     aws_session_token: "{{ AWS_SESSION_TOKEN }}"
     java_app_dir: "{{ app_dir }}/java-API"
+    python_app_dir: "{{ app_dir }}/python-API-modelo"
     java_db_dir: "{{ app_dir }}/java-API/db"
     java_network: crime-network
     aws_bucket_raw: "{{ AWS_BUCKET_RAW }}"
     aws_bucket_trusted: "{{ AWS_BUCKET_TRUSTED }}"
     aws_bucket_client: "{{ AWS_BUCKET_CLIENT }}"
+    aws_bucket_modelo: "{{ AWS_BUCKET_MODELO }}"
     url_modelo: "{{ URL_MODELO }}"
     aws_dir: "/home/ubuntu/.aws"
 
@@ -63,6 +65,8 @@
           - containerd.io
           - docker-buildx-plugin
           - docker-compose-plugin
+          - libgl1
+          - libglib2.0-0
         state: present
         update_cache: yes
 
@@ -266,6 +270,22 @@
           AWS_S3_BUCKET_TRUSTED={{ aws_bucket_trusted }}
           AWS_S3_BUCKET_CLIENT={{ aws_bucket_client }}
           MODELO_URL={{ url_modelo }}
+      no_log: true
+
+
+    - name: Criar arquivo .env protegido para Python API
+      copy:
+        dest: "{{ python_app_dir }}/.env"
+        owner: ubuntu
+        group: ubuntu
+        mode: "0600"
+        content: |
+          AWS_ACCESS_KEY_ID={{ aws_access_key | trim }}
+          AWS_SECRET_ACCESS_KEY={{ aws_secret_key | trim }}
+          AWS_SESSION_TOKEN={{ aws_session_token | trim }}
+          AWS_REGION={{ aws_region }}
+          AWS_BUCKET_MODELO={{ aws_bucket_modelo }}
+          AWS_S3_BUCKET_CLIENT={{ aws_bucket_client }}
       no_log: true
 
     - name: Substituir credenciais AWS fixas no Docker Compose

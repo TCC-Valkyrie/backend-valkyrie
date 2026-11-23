@@ -6,3 +6,4 @@ Pillow
 opencv-python-headless
 boto3
 python-multipart
+python-dotenv
