@@ -21,6 +21,8 @@ MODEL_KEY = "best.pt"
 LOCAL_MODEL_PATH = Path("/tmp/best.pt")
 CONF_THRESHOLD = 0.25
 
+print(BUCKET_MODEL_NAME)
+
 model_path = ""
 
 if LOCAL_MODEL_PATH.exists():
