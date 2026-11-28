@@ -7,7 +7,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import valkyrie.Backend.Models.Entities.ResultadoCrime;
-import valkyrie.Backend.Models.Entities.ConsultarCrimesPorMesResponse;
 import valkyrie.Backend.Service.FileService;
 
 import java.util.List;

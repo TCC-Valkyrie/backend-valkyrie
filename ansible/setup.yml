@@ -107,29 +107,6 @@
         TMPDIR: /var/tmp
         PIP_NO_CACHE_DIR: "1" 
 
-    # - name: Apagar arquivo .env se existir
-    #   ansible.builtin.file:
-    #     path: "{{ app_dir }}/.env"
-    #     state: absent
-    #   ignore_errors: yes
-
-    # - name: Criar arquivo .env
-    #   ansible.builtin.lineinfile:
-    #     path: "{{ app_dir }}/.env"
-    #     line: "BUCKET_NAME_RAW=bkt-wattson-raw-285143259382"
-    #     create: yes
-    #     state: present
-
-    # - name: Adicionar variáveis ao .env
-    #   ansible.builtin.lineinfile:
-    #     path: "{{ app_dir }}/.env"
-    #     insertafter: EOF
-    #     line: "{{ item }}"
-    #   loop:
-    #     - "BUCKET_NAME_TRUSTED=bkt-wattson-trusted-285143259382"
-    #     - "BUCKET_NAME_CLIENT=bkt-wattson-client-285143259382"
-    #     - "DEV_MODE=0"
-
     - name: Criar diretório ~/.aws
       file:
         path: "{{ aws_dir }}"
@@ -214,16 +191,6 @@
           < /dev/null &
       args:
         executable: /bin/bash
-
-
-    # - name: Executar Main.py dentro do virtualenv
-    #   shell: |
-    #     nohup {{ app_dir }}/venv/bin/python {{ app_dir }}/Main.py > {{ app_dir }}/main.log 2>&1 &
-    #   environment:
-    #     AWS_ACCESS_KEY_ID: "{{ aws_access_key }}"
-    #     AWS_SECRET_ACCESS_KEY: "{{ aws_secret_key }}"
-    #     AWS_SESSION_TOKEN: "{{  aws_session_token  }}"
-    #     AWS_DEFAULT_REGION: "{{ aws_region }}"
 
     - name: Verificar se a rede Docker existe
       command: docker network inspect "{{ java_network }}"
@@ -311,31 +278,6 @@
           env: AWS_S3_BUCKET_CLIENT
         - key: MODELO_URL
           env: MODELO_URL
-
-    # - name: Compilar projeto Java com Maven Wrapper
-    #   become_user: ubuntu
-    #   command: ./mvnw clean package -DskipTests
-    #   args:
-    #     chdir: "{{ java_app_dir }}"
-
-    # - name: Criar diretório out/artifacts
-    #   file:
-    #     path: "{{ java_app_dir }}/out/artifacts"
-    #     state: directory
-    #     owner: ubuntu
-    #     group: ubuntu
-    #     mode: '0755'
-
-    # - name: Copiar JAR gerado para out/artifacts
-    #   shell: |
-    #     set -e
-    #     find target -maxdepth 1 -type f -name '*.jar' \
-    #       ! -name '*-sources.jar' \
-    #       ! -name '*-javadoc.jar' \
-    #       -exec cp -t out/artifacts/ {} +
-    #   args:
-    #     chdir: "{{ java_app_dir }}"
-    #   become_user: ubuntu
 
     - name: Construir e iniciar Java API
       command: docker compose up -d --build

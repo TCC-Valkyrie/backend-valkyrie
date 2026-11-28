@@ -79,7 +79,7 @@ public class ImageService {
                 ffmpegPath,
                 "-y",
                 "-i", imagePath.toString(),
-                "-vf", "scale=224:224,format=gray",
+                "-vf", "scale=640:640,format=gray",
                 "-frames:v", "1",
                 "-c:v", "mjpeg",
                 "-pix_fmt", "gray",

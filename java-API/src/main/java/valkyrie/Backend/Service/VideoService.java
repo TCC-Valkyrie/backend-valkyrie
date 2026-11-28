@@ -76,7 +76,7 @@ public class VideoService {
             "-i",
             videoPath.toString(),
             "-vf",
-            "fps=1/0.3,scale=224:224,format=gray",
+            "fps=1/0.3,scale=640:640,format=gray",
                 "-pix_fmt", "gray",
             "-q:v",
             "2",
