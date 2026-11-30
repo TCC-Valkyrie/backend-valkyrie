@@ -187,8 +187,7 @@
           --app-dir {{ app_dir }}/python-API-modelo \
           --host 0.0.0.0 \
           --port 8000 \
-          >> {{ app_dir }}/logs/uvicorn.log 2>&1 \
-          < /dev/null &
+          >> {{ app_dir }}/logs/uvicorn.log 2>&1 < /dev/null &  
       args:
         executable: /bin/bash
 
