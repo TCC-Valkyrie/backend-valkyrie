@@ -179,6 +179,12 @@
         group: ubuntu
         mode: '0755'
 
+    - name: Garantir permissões do modelo
+      become: true
+      ansible.builtin.file:
+        path: /tmp/best.pt
+        state: absent
+
     - name: Executar API com Uvicorn
       become: true
       become_user: ubuntu
