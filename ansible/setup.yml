@@ -183,13 +183,14 @@
       become: true
       become_user: ubuntu
       ansible.builtin.shell: |
-        nohup {{ app_dir }}/venv/bin/uvicorn API_modelo:app \
+        cd {{ app_dir }}/python-API-modelo
+        {{ app_dir }}/venv/bin/uvicorn API_modelo:app \
           --app-dir {{ app_dir }}/python-API-modelo \
           --host 0.0.0.0 \
-          --port 8000 \
-          >> {{ app_dir }}/logs/uvicorn.log 2>&1 < /dev/null &  
+          --port 8000
       args:
         executable: /bin/bash
+      register: uvicorn_result
 
     - name: Verificar se a rede Docker existe
       command: docker network inspect "{{ java_network }}"
