@@ -14,7 +14,7 @@ public interface ResultadoCrimeRepository
         SELECT r
         FROM ResultadoCrime r
         ORDER BY r.dataHora DESC
-        LIMIT 100
+        LIMIT 1000
     """)
     List<ResultadoCrime> buscarTodos();
 
