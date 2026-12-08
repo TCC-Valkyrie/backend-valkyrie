@@ -1,5 +1,6 @@
 package valkyrie.Backend.Service;
 
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import valkyrie.Backend.Connectors.ModeloConnector;
 import valkyrie.Backend.Models.Entities.Cameras;
@@ -20,7 +21,7 @@ public class CameraService {
 
 
     public List<Cameras> consultaTodas() {
-        return this.repository.buscarTodasCameras();
+        return this.repository.buscarTodasCameras(PageRequest.of(0, 100));
     }
 
     public Object consultaQuantidade() {

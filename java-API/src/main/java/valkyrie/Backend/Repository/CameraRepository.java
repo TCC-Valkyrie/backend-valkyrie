@@ -1,27 +1,25 @@
 package valkyrie.Backend.Repository;
 
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import valkyrie.Backend.Models.Entities.Cameras;
 
 import java.util.List;
 
-public interface CameraRepository
-        extends JpaRepository<Cameras, Integer> {
+public interface CameraRepository extends JpaRepository<Cameras, Integer> {
 
     @Query("""
         SELECT c
-        FROM cameras c
+        FROM Cameras c
         ORDER BY c.id DESC
-        LIMIT 100
     """)
-    List<Cameras> buscarTodasCameras();
-
+    List<Cameras> buscarTodasCameras(Pageable pageable);
 
     @Query(value = """
-        SELECT 
-            COUNT(*) AS quantidade
+        SELECT COUNT(*)
         FROM cameras
-        """, nativeQuery = true)
-    List<Object> quantidadeCameras();
+    """, nativeQuery = true)
+    Long quantidadeCameras();
 }
