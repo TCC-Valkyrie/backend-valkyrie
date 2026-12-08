@@ -22,7 +22,7 @@ VALUES
     ("AVENIDA TESTE 6"),
     ("AVENIDA TESTE 7"),
     ("AVENIDA TESTE 8"),
-    ("AVENIDA TESTE 9"),
+    ("AVENIDA TESTE 9");
 
 
 INSERT INTO resultado_crime (resultado, accuracy, data_hora, tempo_processamento) VALUES
