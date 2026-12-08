@@ -30,4 +30,11 @@ public interface ResultadoCrimeRepository
         ORDER BY mes
         """, nativeQuery = true)
     List<Object[]> quantidadeCrimesPorMes();
+
+    @Query(value = """
+        SELECT AVG(tempo_processamento)
+        FROM resultado_crime
+        WHERE data_hora >= DATE_SUB(NOW(), INTERVAL 12 MONTH)
+        """, nativeQuery = true)
+    Double mediaTempoProcessamentoUltimos12Meses();
 }

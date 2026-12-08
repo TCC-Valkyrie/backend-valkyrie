@@ -146,4 +146,19 @@ public class FileService {
             throw new RuntimeException(e);
         }
     }
+
+    public String buscarMediaTempoProcessamentoUltimos12Meses() {
+        Double media = repository.mediaTempoProcessamentoUltimos12Meses();
+
+        if (media == null) {
+            return "0m0s";
+        }
+
+        long segundos = Math.round(media);
+
+        long minutos = segundos / 60;
+        long segundosRestantes = segundos % 60;
+
+        return minutos + "m" + segundosRestantes + "s";
+    }
 }

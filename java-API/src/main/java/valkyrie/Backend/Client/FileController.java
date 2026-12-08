@@ -68,6 +68,11 @@ public class FileController {
         }
     }
 
+    @GetMapping("/media-tempo-processamento")
+    public String buscarMediaTempoProcessamentoUltimos12Meses() {
+        return fileService.buscarMediaTempoProcessamentoUltimos12Meses();
+    }
+
     @PostMapping("/healthCheck")
     public ResponseEntity<Boolean> HealthCheck() {
         return ResponseEntity.ok(true);
