@@ -13,6 +13,7 @@ import valkyrie.Backend.Repository.ResultadoCrimeRepository;
 
 import java.awt.*;
 import java.io.IOException;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.List;
@@ -35,7 +36,7 @@ public class FileService {
         this.imageService = imageService;
     }
 
-    private ResultadoCrime inserir(ModeloResponse resultado) {
+    private ResultadoCrime inserir(ModeloResponse resultado, String diferenca, Integer diferencaSeg) {
         ResultadoCrime crime = new ResultadoCrime();
 
         Set<String> classesCrime = Set.of(
@@ -73,6 +74,7 @@ public class FileService {
         crime.setResultado(isCrime);
         crime.setAccuracy(accuracy);
         crime.setDataHora(LocalDateTime.now());
+        crime.setTempoProcessamento(diferencaSeg);
 
         return repository.save(crime);
     }
@@ -99,11 +101,29 @@ public class FileService {
         if (nomeArquivoClient.equalsIgnoreCase(""))
             throw new Exception("Erro ao subir arquivo S3 ou tratar imagem");
 
+        LocalDateTime inicio = LocalDateTime.now();
         ModeloResponse isCrime = modeloConnector.ChamaModelo(nomeArquivoClient);
+        LocalDateTime fim = LocalDateTime.now();
 
+        String diferenca = diferencaMinutosSegundos(inicio, fim);
         System.out.println(isCrime);
+        Integer diferencaSeg = diferencaEmSegundosFormatada(inicio, fim);
 
-        return this.inserir(isCrime);
+        return this.inserir(isCrime, diferenca, diferencaSeg);
+    }
+
+    public static String diferencaMinutosSegundos(LocalDateTime inicio, LocalDateTime fim) {
+        Duration duracao = Duration.between(inicio, fim).abs();
+
+        long minutos = duracao.toMinutes();
+        int segundos = duracao.toSecondsPart();
+
+        return String.format("%dm%ds", minutos, segundos);
+    }
+
+    public static Integer diferencaEmSegundosFormatada(LocalDateTime inicio, LocalDateTime fim) {
+        long segundos = Duration.between(inicio, fim).abs().toSeconds();
+        return Integer.parseInt(String.valueOf(segundos));
     }
 
     private String trataImagemVideo(String contentType, MultipartFile imagem) throws Exception {
