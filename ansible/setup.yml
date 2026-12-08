@@ -187,7 +187,6 @@
 
     - name: Executar API com Uvicorn
       become: true
-      become_user: ubuntu
       ansible.builtin.shell: |
         nohup {{ app_dir }}/venv/bin/uvicorn API_modelo:app \
           --app-dir {{ app_dir }}/python-API-modelo \
